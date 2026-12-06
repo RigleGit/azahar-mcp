@@ -1,0 +1,62 @@
+[project]
+name = "azahar-mcp"
+version = "1.0.0"
+description = "MCP server to script, observe and debug Nintendo 3DS apps running in the Azahar emulator"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Rodrigo Iglesias" }]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.3.0",
+    "pyelftools>=0.31",
+    "PyYAML>=6.0",
+    "Pillow>=11.2.1",
+]
+keywords = ["mcp", "azahar", "citra", "3ds", "homebrew", "emulator", "testing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.urls]
+Homepage = "https://github.com/RigleGit/azahar-mcp"
+Repository = "https://github.com/RigleGit/azahar-mcp"
+Issues = "https://github.com/RigleGit/azahar-mcp/issues"
+
+[project.scripts]
+azahar-mcp = "azahar_mcp.server:main"
+azahar-mcp-run = "azahar_mcp.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "skills", "include", "examples", "docs", "scripts", "tests", "uv.lock"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/azahar_mcp"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"skills/azahar-mcp-testing" = "share/azahar-mcp/skills/azahar-mcp-testing"
+"include/azahar_mcp_mailbox.h" = "share/azahar-mcp/include/azahar_mcp_mailbox.h"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

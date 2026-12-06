@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: uv sync --locked --python ${{ matrix.python-version }}
+      - name: Lint
+        run: uvx ruff check src tests scripts
+      - name: Run tests
+        run: uv run --locked --python ${{ matrix.python-version }} pytest -v
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build smoke ROM and matching ELF
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            -w /repo/examples/smoke devkitpro/devkitarm@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5 make
+      - name: Build distributions and bundle release assets
+        run: |
+          uv build
+          uv run --locked python scripts/package_release.py dist
+      - name: Verify the installed wheel with the minimum MCP SDK
+        run: |
+          uv venv "$RUNNER_TEMP/azahar-release"
+          uv pip install --python "$RUNNER_TEMP/azahar-release/bin/python" "mcp==2.3.0" dist/*.whl
+          "$RUNNER_TEMP/azahar-release/bin/python" scripts/check_mcp.py "$RUNNER_TEMP/azahar-release/bin/azahar-mcp"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azahar-mcp-release
+          path: dist/
+
+  linux-smoke:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: azahar-mcp-release
+          path: dist
+      - name: Install the display and software renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth openbox wmctrl squashfs-tools gdb libgl1-mesa-dri libegl1 \
+            libxkbcommon-x11-0 libxcb-cursor0 libxcb-xinerama0 libasound2t64 libpulse0 \
+            libnss3 libopengl0 libxrandr2 libxi6 libjack-jackd2-0 libusb-1.0-0
+      - name: Verify release assets and run Azahar under Xvfb
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          unzip -q dist/azahar-mcp-smoke-*.zip -d "$RUNNER_TEMP/azahar-smoke"
+          uv venv --python 3.11 "$RUNNER_TEMP/azahar-release"
+          uv pip install --python "$RUNNER_TEMP/azahar-release/bin/python" dist/*.whl
+          # The runner VM has no USB bus, so libusb_init fails (-99) and Azahar
+          # 2127.1 later calls libusb_exit() on an uninitialized context. An empty
+          # bus directory lets libusb start, as on any desktop with USB.
+          if [[ ! -d /dev/bus/usb ]]; then sudo mkdir -p /dev/bus/usb/001; fi
+          mkdir -p "$RUNNER_TEMP/azahar-cores" evidence
+          printf '%s\n' "$RUNNER_TEMP/azahar-cores/core.%p" | sudo tee /proc/sys/kernel/core_pattern
+          ulimit -c unlimited
+          echo 0x13 > /proc/self/coredump_filter
+          smoke_status=0
+          AZAHAR_SMOKE_KEEP_APPIMAGE=1 bash scripts/run_linux_smoke.sh "$RUNNER_TEMP/azahar-release/bin/python" \
+            "$RUNNER_TEMP/azahar-smoke" evidence || smoke_status=$?
+          if (( smoke_status != 0 )); then
+            shopt -s nullglob
+            executables=("$RUNNER_TEMP"/azahar-app.*/squashfs-root/AppRun.wrapped)
+            if (( ${#executables[@]} == 1 )); then
+              for dump in "$RUNNER_TEMP"/azahar-cores/core.*; do
+                timeout 45s gdb -batch -ex 'info sharedlibrary' -ex 'thread apply all bt 12' \
+                  "${executables[0]}" "$dump" > "evidence/backtrace-${dump##*.}.txt" 2>&1 || true
+              done
+            fi
+          fi
+          exit "$smoke_status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: azahar-linux-evidence
+          path: evidence/
+
+  draft:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [package, linux-smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: azahar-mcp-release
+          path: dist
+      - name: Verify tag and create draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          test "$RELEASE_TAG" = "v$version"
+          gh release create "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/*.zip dist/SHA256SUMS \
+            --verify-tag --draft --title "azahar-mcp $RELEASE_TAG" --notes-file docs/release-notes.md

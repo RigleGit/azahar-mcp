@@ -1,0 +1,25 @@
+name: "04_reader_themes_orientation"
+description: "Verify font size changes (reflow worker), themes, and screen orientation"
+steps:
+  - label: "boot_wait"
+    wait: 4000
+  - label: "open_book"
+    press: "A"
+    after_ms: 2000
+  - label: "open_prefs"
+    tap: [280, 220]
+    after_ms: 1000
+  - label: "cycle_font_size"
+    press: "RIGHT"
+    times: 2
+    after_ms: 500
+  - label: "close_prefs"
+    press: "B"
+    after_ms: 1500
+  - label: "page_turn"
+    press: "R"
+    times: 2
+    after_ms: 600
+  - label: "exit_to_browser"
+    press: "START"
+    after_ms: 1000

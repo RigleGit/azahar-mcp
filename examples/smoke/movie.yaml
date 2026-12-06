@@ -1,0 +1,7 @@
+# Movie-mode scenario: compiled to a .ctm and replayed by Azahar, so it can only
+# use input steps (no log waits or assertions). Check the probe's log afterwards.
+#   azahar-mcp-run run smoke.3dsx movie.yaml --mode movie --profile profile.yaml
+steps:
+  - wait: 3000
+  - press: A
+  - wait: 1000

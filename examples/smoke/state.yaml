@@ -1,0 +1,8 @@
+steps:
+  - wait_log: '^SMOKE_READY$'
+  - save_state: {slot: 1}
+  - native_input: {buttons: A}
+  - wait_memory: {target: smoke_state.presses, value: 1, op: ge}
+  - load_state: {slot: 1}
+  - wait_memory: {target: smoke_state.presses, value: 0}
+  - screenshot: {backend: rpc, split: false}

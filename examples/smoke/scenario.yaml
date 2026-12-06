@@ -1,0 +1,6 @@
+steps:
+  - wait_log: '^SMOKE_READY$'
+    timeout: 20
+  - press: A
+  - wait_log: '^SMOKE_A_RECEIVED$'
+    timeout: 5

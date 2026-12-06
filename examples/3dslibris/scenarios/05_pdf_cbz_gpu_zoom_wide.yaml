@@ -1,0 +1,27 @@
+name: "05_pdf_cbz_gpu_zoom_wide"
+description: "Verify MuPDF fixed-layout opening, citro2d GPU page turns, touch drag pan, and Wide mode"
+steps:
+  - label: "boot_wait"
+    wait: 4000
+  - label: "select_pdf"
+    press: "DOWN"
+    times: 3
+    after_ms: 300
+  - label: "open_pdf"
+    press: "A"
+    after_ms: 3000
+  - label: "turn_pages"
+    press: "R"
+    times: 4
+    after_ms: 800
+  - label: "touch_drag_pan"
+    drag: [[100, 100], [220, 140]]
+    ms: 500
+    after_ms: 800
+  - label: "touch_drag_back"
+    drag: [[220, 140], [100, 100]]
+    ms: 500
+    after_ms: 800
+  - label: "return_to_browser"
+    press: "START"
+    after_ms: 1500

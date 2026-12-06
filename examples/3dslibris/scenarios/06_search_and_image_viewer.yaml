@@ -1,0 +1,20 @@
+name: "06_search_and_image_viewer"
+description: "Verify in-book text search and tapping inline figures into ImageViewer"
+steps:
+  - label: "boot_wait"
+    wait: 4000
+  - label: "open_first_book"
+    press: "A"
+    after_ms: 2000
+  - label: "open_menu"
+    tap: [160, 120]
+    after_ms: 800
+  - label: "tap_search"
+    tap: [40, 220]
+    after_ms: 1000
+  - label: "close_search"
+    press: "B"
+    after_ms: 800
+  - label: "return_to_browser"
+    press: "START"
+    after_ms: 1500

@@ -1,0 +1,14 @@
+steps:
+  - wait_log: '^SMOKE_READY$'
+    timeout: 20
+  - native_input:
+      buttons: A
+  - wait_log: '^SMOKE_A_RECEIVED$'
+    timeout: 5
+  - assert_memory:
+      target: smoke_a_presses
+      format: u32
+      equals: 1
+  - screenshot:
+      backend: rpc
+      split: false

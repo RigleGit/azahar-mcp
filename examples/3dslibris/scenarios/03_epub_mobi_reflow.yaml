@@ -1,0 +1,25 @@
+name: "03_epub_mobi_reflow"
+description: "Verify reflowable format cold/warm open, chapter TOC navigation, and page turns"
+steps:
+  - label: "boot_wait"
+    wait: 4000
+  - label: "select_book"
+    press: "A"
+    after_ms: 2000
+  - label: "page_forward"
+    press: "R"
+    times: 3
+    after_ms: 600
+  - label: "page_backward"
+    press: "L"
+    times: 2
+    after_ms: 600
+  - label: "open_menu"
+    tap: [160, 120]
+    after_ms: 800
+  - label: "close_menu"
+    press: "B"
+    after_ms: 500
+  - label: "return_to_browser"
+    press: "START"
+    after_ms: 1500

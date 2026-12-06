@@ -1,0 +1,42 @@
+name: "3dslibris"
+description: "Manga and eBook reader for Nintendo 3DS"
+
+sdmc:
+  # When 'source' is omitted, azahar-mcp automatically uses the sdmc_directory
+  # configured in Azahar's qt-config.ini.
+  include:
+    - "3ds/3dslibris"
+  link:
+    - "3ds/3dslibris/book"
+  exclude:
+    - "3ds/3dslibris/cache"
+
+azahar:
+  log_filter: "*:Info"
+
+logs:
+  - name: "app_log"
+    sdmc_path: "3ds/3dslibris/3dslibris.log"
+  - name: "boot_trace"
+    sdmc_path: "3dslibris_boot_trace.txt"
+  - name: "apt_trace"
+    sdmc_path: "3dslibris_apt_trace.txt"
+  - name: "extra_logs"
+    sdmc_glob: "3ds/3dslibris/*.log"
+  - name: "root_traces"
+    sdmc_glob: "3dslibris*.txt"
+
+perf:
+  script:
+    - "python3"
+    - "../3dslibris/scripts/report_perf_logs.py"
+    - "{log}"
+
+timing:
+  pad_types:
+    - "pad"
+    - "touch"
+  streams:
+    - type: "irrst"
+      period: 2681118
+      phase: 2142651

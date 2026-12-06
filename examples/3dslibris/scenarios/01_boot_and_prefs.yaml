@@ -1,0 +1,11 @@
+name: "01_boot_and_prefs"
+description: "Verify clean boot, font bootstrap, and preferences save/restore"
+steps:
+  - label: "boot_wait"
+    wait: 4000
+  - label: "navigate_browser"
+    press: "DOWN"
+    times: 2
+    after_ms: 300
+  - label: "idle_save"
+    wait: 2000

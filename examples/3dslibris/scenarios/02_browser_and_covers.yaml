@@ -1,0 +1,21 @@
+name: "02_browser_and_covers"
+description: "Verify grid/list navigation, folder traversal, and async cover thumbnail warmup"
+steps:
+  - label: "boot_wait"
+    wait: 4000
+  - label: "scroll_down"
+    press: "DOWN"
+    times: 5
+    hold_ms: 80
+    after_ms: 250
+  - label: "scroll_up"
+    press: "UP"
+    times: 3
+    hold_ms: 80
+    after_ms: 250
+  - label: "toggle_view"
+    press: "X"
+    after_ms: 1000
+  - label: "toggle_back"
+    press: "X"
+    after_ms: 1000

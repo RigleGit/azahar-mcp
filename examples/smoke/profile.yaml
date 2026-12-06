@@ -1,0 +1,17 @@
+# Profile for the smoke probe, used by movie mode (`azahar-mcp-run run --mode movie`).
+#
+# `timing` was calibrated on New 3DS from a recording of this probe:
+#   azahar-mcp-run record smoke.3dsx smoke.ctm
+#   azahar-mcp-run calibrate smoke.ctm --profile examples/smoke/profile.yaml
+# Without it, the movie's records drift out of sync with the IR:RST service the
+# probe polls, and Azahar logs "Your playback will be out of sync".
+# Note: `calibrate --profile` rewrites this file and drops these comments.
+name: smoke
+timing:
+  pad_types:
+  - pad
+  - touch
+  streams:
+  - type: irrst
+    period: 2681118
+    phase: 2050982
